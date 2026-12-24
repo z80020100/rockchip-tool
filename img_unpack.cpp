@@ -30,7 +30,8 @@ int export_data( const char* filename, unsigned offset, unsigned length, FILE* f
         err( EXIT_FAILURE, "%s: cannot open output file '%s'", __func__, filename );
     }
 
-    fseek( fp, offset, SEEK_SET );
+    if( fseek( fp, offset, SEEK_SET ) != 0 )
+        err( EXIT_FAILURE, "%s: cannot seek to data for '%s'", __func__, filename );
 
     while( length )
     {
@@ -40,14 +41,17 @@ int export_data( const char* filename, unsigned offset, unsigned length, FILE* f
         readlen = fread( buffer, 1, readlen, fp );
 
         if( !readlen )
-            break;
+            errx( EXIT_FAILURE, "%s: cannot read all data for '%s'", __func__, filename );
 
         length  -= readlen;
 
-        fwrite( buffer, 1, readlen, out_fp );
+        if( readlen != fwrite( buffer, 1, readlen, out_fp ) )
+            err( EXIT_FAILURE, "%s: cannot write output file '%s'", __func__, filename );
     }
 
-    fclose( out_fp );
+    if( fclose( out_fp ) != 0 )
+        err( EXIT_FAILURE, "%s: cannot write output file '%s'", __func__, filename );
+
     return 0;
 }
 
@@ -182,7 +186,7 @@ int unpack_rom( const char* filepath, const char *loader_filename, const char* d
     printf( "md5sum is OK\n" );
 
     ret = export_data( loader_filename, rom_header.loader_offset, rom_header.loader_length, fp );
-    ret &= export_data( dstfile, rom_header.image_offset, rom_header.image_length, fp );
+    ret |= export_data( dstfile, rom_header.image_offset, rom_header.image_length, fp );
 
 out:
     if( fp )
@@ -211,7 +215,5 @@ int main( int argc, char** argv )
         return 1;
     }
 
-    unpack_rom( argv[1], argv[2], argv[3] );
-
-    return 0;
+    return unpack_rom( argv[1], argv[2], argv[3] ) == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
