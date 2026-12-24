@@ -770,9 +770,15 @@ int import_package( FILE* fp_update, UPDATE_PART* pack, const char* path )
         }
     }
 
+    if( ferror( fp_in ) )
+    {
+        fprintf( stderr, "%s: cannot read input file '%s'\n", __func__, path );
+        ret = -4;
+    }
+
     fclose( fp_in );
 
-    return 0;
+    return ret;
 }
 
 
@@ -1060,7 +1066,13 @@ int pack_update( const char* srcdir, const char* dstfile )
 
     append_crc( fp_update );
 
-    fclose( fp_update );
+    bool write_failed = ferror( fp_update );
+
+    if( fclose( fp_update ) != 0 || write_failed )
+    {
+        fprintf( stderr, "%s: cannot write output file '%s'\n", __func__, dstfile );
+        return -7;
+    }
 
     printf( "------ OK ------\n\n" );
 
