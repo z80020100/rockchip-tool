@@ -742,6 +742,14 @@ int import_package( FILE* fp_update, UPDATE_PART* pack, const char* path )
         readlen = fread( buf + sizeof(*header), 1,
                         sizeof(buf) - sizeof(*header) - sizeof(crc), fp_in );
 
+        if( fgetc( fp_in ) != EOF )
+        {
+            fprintf( stderr, "%s: parameter file '%s' is larger than %zu bytes\n",
+                __func__, path, readlen );
+            fclose( fp_in );
+            return -3;
+        }
+
         header->length = readlen;
         RKCRC( crc, buf + sizeof(*header), readlen );
 
@@ -1005,7 +1013,8 @@ int pack_update( const char* srcdir, const char* dstfile )
         ret = import_package( fp_update, &header.parts[i], buf );
         if( ret )
         {
-            break;
+            fclose( fp_update );
+            return ret;
         }
 
         PARTITION* p = Partitions.FindByName( Packages[i].name );
