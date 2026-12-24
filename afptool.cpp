@@ -41,7 +41,11 @@
 #include "rkafp.h"
 #include "rkrom.h"
 
-#define VERSION     "6-Jan-2016"
+#ifdef BUILD_VERSION
+ #define VERSION    "6-Jan-2016-" BUILD_VERSION
+#else
+ #define VERSION    "6-Jan-2016"
+#endif
 
 
 #if defined(DEBUG)
@@ -1071,12 +1075,14 @@ void usage()
             "\t\t or\n"
             "\t%s -unpack  <src_img> <out_dir>\n"
             "\t\t or\n"
-            "\t%s -CMDLINE <src_dir>\n\n"
+            "\t%s -CMDLINE <src_dir>\n"
+            "\t\t or\n"
+            "\t%s -v | --version\n\n"
             "Examples:\n"
             "\t%s -pack src_dir update.img\tpack files\n"
             "\t%s -unpack update.img out_dir\tunpack files\n"
             "\t%s -CMDLINE src_dir > cmdline\tcapture CMDLINE fragment into cmdline\n",
-            appname, appname, appname, appname, appname, appname
+            appname, appname, appname, appname, appname, appname, appname
             );
 }
 
@@ -1091,6 +1097,12 @@ int main( int argc, char** argv )
         ++appname;
     else
         appname = argv[0];
+
+    if( argc == 2 && ( strcmp( argv[1], "-v" ) == 0 || strcmp( argv[1], "--version" ) == 0 ) )
+    {
+        printf( "%s version: " VERSION "\n", appname );
+        return EXIT_SUCCESS;
+    }
 
     fprintf( stderr, "%s version: " VERSION "\n\n", appname );
 

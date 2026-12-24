@@ -11,6 +11,10 @@
 #include "rkrom.h"
 #include "md5.h"
 
+#ifndef BUILD_VERSION
+ #define BUILD_VERSION  __DATE__
+#endif
+
 #if defined(DEBUG)
  #define D(x)       x
 #else
@@ -207,11 +211,18 @@ int main( int argc, char** argv )
     else
         ++progname;
 
-    fprintf( stderr, "%s version: " __DATE__ "\n\n", progname );
+    if( argc == 2 && ( strcmp( argv[1], "-v" ) == 0 || strcmp( argv[1], "--version" ) == 0 ) )
+    {
+        printf( "%s version: " BUILD_VERSION "\n", progname );
+        return EXIT_SUCCESS;
+    }
+
+    fprintf( stderr, "%s version: " BUILD_VERSION "\n\n", progname );
 
     if( argc != 4 )
     {
         fprintf( stderr, "usage: %s <source> <destination_loader> <destination_image>\n", argv[0] );
+        fprintf( stderr, "       %s -v | --version\n", argv[0] );
         return 1;
     }
 
