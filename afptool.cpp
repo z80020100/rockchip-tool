@@ -136,6 +136,13 @@ int create_dir( char* dir )
 }
 
 
+/// Return true if aPath has a ".." component that could lead out of the output directory.
+static bool has_parent_component( const char* aPath )
+{
+    return ( std::string( "/" ) + aPath + "/" ).find( "/../" ) != std::string::npos;
+}
+
+
 int extract_file( FILE* fp, off_t offset, size_t len, const char* fullpath )
 {
     char    buffer[1024*16];
@@ -271,6 +278,14 @@ int unpack_update( const char* srcfile, const char* dstdir )
             printf( "OK\n\n" );
     }
 
+    if( header.num_parts > sizeof(header.parts) / sizeof(header.parts[0]) )
+    {
+        fprintf( stderr, "%s: invalid partition count %u in file '%s'\n",
+            __func__, header.num_parts, srcfile );
+        ret = -10;
+        goto out;
+    }
+
     printf( "------- UNPACKING %d partitions -------\n", header.num_parts );
 
     if( header.num_parts )
@@ -307,8 +322,17 @@ int unpack_update( const char* srcfile, const char* dstdir )
                 part->part_bytecount -= sizeof(PARAM_HEADER) + 4;    // CRC + PARM_HEADER
             }
 
-            snprintf( dir, sizeof(dir), "%s/%s", dstdir,
-                std_string( part->fullpath, sizeof( part->fullpath ) ).c_str() );
+            const std::string path = std_string( part->fullpath, sizeof( part->fullpath ) );
+
+            if( has_parent_component( path.c_str() ) )
+            {
+                fprintf( stderr, "%s: partition path '%s' has a '..' component\n",
+                    __func__, path.c_str() );
+                ret = -9;
+                break;
+            }
+
+            snprintf( dir, sizeof(dir), "%s/%s", dstdir, path.c_str() );
 
             ret = create_dir( dir );
             if( ret )
