@@ -144,7 +144,8 @@ int extract_file( FILE* fp, off_t offset, size_t len, const char* fullpath )
         return -1;
     }
 
-    fseeko( fp, offset, SEEK_SET );
+    if( fseeko( fp, offset, SEEK_SET ) != 0 )
+        err( EXIT_FAILURE, "%s: cannot seek to data for '%s'", __func__, fullpath );
 
     while( len )
     {
@@ -153,21 +154,23 @@ int extract_file( FILE* fp, off_t offset, size_t len, const char* fullpath )
 
         if( ask != got )
         {
-            fprintf( stderr,
+            errx( EXIT_FAILURE,
                 "extraction of file '%s' is bad; insufficient length in container image file\n"
-                "ask=%zu got=%zu\n",
+                "ask=%zu got=%zu",
                 fullpath,
                 ask,
                 got
                 );
-            break;
         }
 
-        fwrite( buffer, got, 1, fp_out );
+        if( fwrite( buffer, got, 1, fp_out ) != 1 )
+            err( EXIT_FAILURE, "%s: cannot write output file '%s'", __func__, fullpath );
+
         len -= got;
     }
 
-    fclose( fp_out );
+    if( fclose( fp_out ) != 0 )
+        err( EXIT_FAILURE, "%s: cannot write output file '%s'", __func__, fullpath );
 
     return 0;
 }
@@ -228,6 +231,8 @@ int unpack_update( const char* srcfile, const char* dstdir )
         {
             fprintf( stderr, "Can't read crc checksum, readcount=%d header.len=%u\n",
                 readcount, header.length );
+            ret = -7;
+            goto out;
         }
 
         printf( "Checking CRC for file '%s'...", srcfile );
@@ -255,6 +260,7 @@ int unpack_update( const char* srcfile, const char* dstdir )
                     srcfile
                     );
 
+            ret = -8;
             goto out;
         }
         else
