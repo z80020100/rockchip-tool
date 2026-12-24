@@ -24,7 +24,6 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <err.h>
 #include <stdlib.h>
 #include <limits.h>
 #include <unistd.h>
@@ -40,6 +39,7 @@
 #include "rkcrc.h"
 #include "rkafp.h"
 #include "rkrom.h"
+#include "mingw_compat.h"
 
 #ifdef BUILD_VERSION
  #define VERSION    "6-Jan-2016-" BUILD_VERSION

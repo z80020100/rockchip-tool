@@ -1,7 +1,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <err.h>
 #include <errno.h>
 #include <string.h>
 #include <limits.h>
@@ -9,6 +8,7 @@
 #include <stdint.h>
 
 #include "rkrom.h"
+#include "mingw_compat.h"
 #include "md5.h"
 
 #ifndef BUILD_VERSION
