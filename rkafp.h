@@ -45,7 +45,10 @@ struct UPDATE_HEADER {
     uint32_t    version;
 
     uint32_t    num_parts;
-    UPDATE_PART parts[16];
+
+#define RKAFP_MAX_PARTS 16
+
+    UPDATE_PART parts[RKAFP_MAX_PARTS];
 
     char        reserved[116];
 };

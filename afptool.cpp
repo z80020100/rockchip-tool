@@ -973,6 +973,13 @@ int pack_update( const char* srcdir, const char* dstfile )
     if( Packages.GetPackages( buf ) )
         return -1;
 
+    if( Packages.size() > RKAFP_MAX_PARTS )
+    {
+        fprintf( stderr, "%s: '%s' lists %zu packages but an update image holds at most %d\n",
+            __func__, buf, Packages.size(), RKAFP_MAX_PARTS );
+        return -6;
+    }
+
     FILE* fp_update = fopen( dstfile, "wb+" );
 
     if( !fp_update )
@@ -989,7 +996,7 @@ int pack_update( const char* srcdir, const char* dstfile )
     fwrite( &header, sizeof(header), 1, fp_update );
 
     unsigned i;
-    for( i=0;  i < Packages.size() && i<16;  ++i )
+    for( i=0;  i < Packages.size();  ++i )
     {
         if( Packages[i].name.size() > sizeof( header.parts[i].name ) )
         {
